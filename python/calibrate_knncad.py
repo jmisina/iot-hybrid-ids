@@ -96,12 +96,20 @@ def main() -> None:
     X_train_s = scaler.fit_transform(X_train_t)
     X_val_s = scaler.transform(X_val_t)
 
-    # 2. Sample clean reference window R of size W (uniformly preserving Benign exchangeability)
+    # 2. Sample clean reference window R of size W (preserve exchangeability + min 4% per scenario so k=3 neighbors exist)
     rng = np.random.default_rng(42)
-    W = min(window_size, len(X_train_s))
-    ref_indices = rng.choice(len(X_train_s), size=W, replace=False)
+    scenarios = df_train["scenario"].to_numpy()
+    idx_34 = np.where(scenarios == "capture_34_1")[0]
+    idx_11 = np.where(scenarios == "capture_1_1")[0]
+
+    n_34 = min(len(idx_34), max(20, int(window_size * 0.04)))
+    n_11 = min(len(idx_11), window_size - n_34)
+    sel_34 = rng.choice(idx_34, size=n_34, replace=False) if n_34 > 0 else np.array([], dtype=int)
+    sel_11 = rng.choice(idx_11, size=n_11, replace=False) if n_11 > 0 else np.array([], dtype=int)
+    ref_indices = np.concatenate([sel_11, sel_34])
     ref_points = X_train_s[ref_indices]  # (W, d)
-    print(f"[REF]  Built clean reference window: W={W} (uniform exchangeability sample)")
+    W = len(ref_points)
+    print(f"[REF]  Built clean reference window: W={W} (capture_1_1={len(sel_11)}, capture_34_1={len(sel_34)})")
 
     # 3. Compute leave-one-out k-NN NCM (alpha_ref) inside R
     nn = NearestNeighbors(n_neighbors=k + 1, metric="euclidean", algorithm="brute")
