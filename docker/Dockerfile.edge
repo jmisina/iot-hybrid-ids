@@ -1,0 +1,24 @@
+# Edge IoT simulation image (run with e.g. --cpus="1.0" --memory="512m")
+FROM ubuntu:24.04 AS builder
+
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    g++ cmake make ca-certificates && \
+    rm -rf /var/lib/apt/lists/*
+
+WORKDIR /src
+COPY cpp/ /src/cpp/
+RUN cmake -S /src/cpp -B /src/build -DCMAKE_BUILD_TYPE=Release && \
+    cmake --build /src/build --parallel
+
+FROM python:3.12-slim
+
+WORKDIR /app
+RUN pip install --no-cache-dir numpy pandas scikit-learn psutil matplotlib
+
+COPY --from=builder /src/build/iot_hybrid_guard /app/bin/iot_hybrid_guard
+COPY configs/ /app/configs/
+COPY models/ /app/models/
+COPY python/ /app/python/
+COPY tests/ /app/tests/
+
+ENTRYPOINT ["/app/bin/iot_hybrid_guard"]
