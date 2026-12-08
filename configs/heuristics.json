@@ -1,0 +1,37 @@
+{
+  "window_sec": 15.0,
+  "portscan": {
+    "scan_states": ["S0", "REJ", "RSTR", "RSTOS0"],
+    "max_orig_bytes": 100.0,
+    "max_resp_bytes": 0.0,
+    "min_unique_dst_ports": 5,
+    "min_unique_dst_ips": 5,
+    "min_s0_rej_ratio": 0.8,
+    "min_win_flows": 3
+  },
+  "ddos": {
+    "high_win_flow_count": 50,
+    "low_win_flow_count": 15,
+    "min_pkts_ratio": 5.0,
+    "high_orig_bytes_no_resp": 5000.0,
+    "max_iat_sec": 0.05
+  },
+  "cc_beaconing": {
+    "min_win_flow_count": 4,
+    "max_orig_bytes": 1000.0,
+    "max_iat_std": 1.5,
+    "exclude_dns": true,
+    "exclude_dhcp": true
+  },
+  "knncad": {
+    "k": 3,
+    "window_size": 500,
+    "epsilon_pass": 0.05,
+    "epsilon_suspicious": 0.10,
+    "adaptive_update": false
+  },
+  "fusion": {
+    "weighted_heuristic_weight": 0.4,
+    "weighted_threshold": 0.5
+  }
+}
