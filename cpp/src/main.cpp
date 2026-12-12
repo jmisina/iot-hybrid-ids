@@ -13,13 +13,24 @@ using namespace hybrid_ids;
 
 namespace {
 
+std::string escape_json(const std::string& s) {
+    std::string out;
+    out.reserve(s.size() + 8);
+    for (char c : s) {
+        if (c == '\\') out += "\\\\";
+        else if (c == '"') out += "\\\"";
+        else out.push_back(c);
+    }
+    return out;
+}
+
 void write_report_json(const BenchmarkReport& r, const std::string& out_path) {
     std::ofstream ofs(out_path);
     ofs << std::fixed << std::setprecision(6);
     ofs << "{\n";
     ofs << "  \"implementation\": \"cpp\",\n";
     ofs << "  \"mode\": \"" << r.mode << "\",\n";
-    ofs << "  \"input_file\": \"" << r.input_file << "\",\n";
+    ofs << "  \"input_file\": \"" << escape_json(r.input_file) << "\",\n";
     ofs << "  \"total_flows\": " << r.total_flows << ",\n";
     ofs << "  \"elapsed_sec\": " << r.elapsed_sec << ",\n";
     ofs << "  \"throughput_flows_per_sec\": " << r.throughput << ",\n";
